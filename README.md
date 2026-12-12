@@ -6,6 +6,13 @@ Standalone `.apk` files automatically extracted from both stable and beta releas
 
 ## Install via Obtainium
 
+| Channel | One-tap add |
+|---------|-------------|
+| Stable | [<img src="assets/get-it-on-obtainium.png" style="height: 40px;" alt="Get Plezy on Obtainium">](https://apps.obtainium.imranr.dev/redirect.html?r=obtainium%3A%2F%2Fapp/%7B%22id%22%3A%22com.edde746.plezy%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fbatlantern18%2Fplezy-apks%22%2C%22author%22%3A%22batlantern18%22%2C%22name%22%3A%22Plezy%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22plezy-android-.%2A%5C%5C%5C%5C.apk%24%5C%22%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22appName%5C%22%3A%5C%22Plezy%5C%22%7D%22%7D) |
+| Beta (pre-releases) | [<img src="assets/get-it-on-obtainium.png" style="height: 40px;" alt="Get Plezy beta on Obtainium">](https://apps.obtainium.imranr.dev/redirect.html?r=obtainium%3A%2F%2Fapp/%7B%22id%22%3A%22com.edde746.plezy%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fbatlantern18%2Fplezy-apks%22%2C%22author%22%3A%22batlantern18%22%2C%22name%22%3A%22Plezy%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22plezy-android-.%2A%5C%5C%5C%5C.apk%24%5C%22%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22appName%5C%22%3A%5C%22Plezy%20%28Beta%29%5C%22%7D%22%7D) |
+
+Or add it manually:
+
 1. Open Obtainium
 2. Tap **Add App**
 3. Paste this URL:
