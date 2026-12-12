@@ -9,7 +9,7 @@ Standalone `.apk` files automatically extracted from both stable and beta releas
 | Channel | One-tap add |
 |---------|-------------|
 | Stable | [<img src="assets/get-it-on-obtainium.png" style="height: 40px;" alt="Get Plezy on Obtainium">](https://apps.obtainium.imranr.dev/redirect.html?r=obtainium%3A%2F%2Fapp/%7B%22id%22%3A%22com.edde746.plezy%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fbatlantern18%2Fplezy-apks%22%2C%22author%22%3A%22batlantern18%22%2C%22name%22%3A%22Plezy%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22plezy-android-.%2A%5C%5C%5C%5C.apk%24%5C%22%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22appName%5C%22%3A%5C%22Plezy%5C%22%7D%22%7D) |
-| Beta (pre-releases) | [<img src="assets/get-it-on-obtainium.png" style="height: 40px;" alt="Get Plezy beta on Obtainium">](https://apps.obtainium.imranr.dev/redirect.html?r=obtainium%3A%2F%2Fapp/%7B%22id%22%3A%22com.edde746.plezy%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fbatlantern18%2Fplezy-apks%22%2C%22author%22%3A%22batlantern18%22%2C%22name%22%3A%22Plezy%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22plezy-android-.%2A%5C%5C%5C%5C.apk%24%5C%22%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22appName%5C%22%3A%5C%22Plezy%20%28Beta%29%5C%22%7D%22%7D) |
+| Beta (pre-releases) | [<img src="assets/get-it-on-obtainium.png" style="height: 40px;" alt="Get Plezy beta on Obtainium">](https://apps.obtainium.imranr.dev/redirect.html?r=obtainium%3A%2F%2Fapp/%7B%22id%22%3A%22com.edde746.plezy%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fbatlantern18%2Fplezy-apks%22%2C%22author%22%3A%22batlantern18%22%2C%22name%22%3A%22Plezy%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22plezy-android-.%2A%5C%5C%5C%5C.apk%24%5C%22%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22-beta%5C%22%2C%5C%22appName%5C%22%3A%5C%22Plezy%20%28Beta%29%5C%22%7D%22%7D) |
 
 Or add it manually:
 
@@ -25,7 +25,7 @@ Or add it manually:
    - `x86_64` — emulators / ChromeOS
 5. Done — Obtainium will auto-update Plezy for you
 
-Beta builds are published too, but they are marked as pre-releases. Enable pre-releases for this app in Obtainium if you want to follow the beta channel; otherwise you stay on the latest stable version.
+Beta builds are published too, but they are marked as pre-releases. The beta button above enables pre-releases and filters release titles to `-beta`, so it keeps following the beta channel even after a stable release is published. Otherwise you stay on the latest stable version.
 
 ## Direct Download
 
