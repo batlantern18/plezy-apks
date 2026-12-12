@@ -1,6 +1,6 @@
 # Plezy APK Releases
 
-[![Extract Plezy APKs](https://github.com/derFrisson/plezy-apks/actions/workflows/extract.yaml/badge.svg)](https://github.com/derFrisson/plezy-apks/actions/workflows/extract.yaml)
+[![Extract Plezy APKs](https://github.com/batlantern18/plezy-apks/actions/workflows/extract.yaml/badge.svg)](https://github.com/batlantern18/plezy-apks/actions/workflows/extract.yaml)
 
 Standalone `.apk` files automatically extracted from both stable and beta releases of [edde746/plezy](https://github.com/edde746/plezy) — ready to install or use with [Obtainium](https://github.com/ImranR98/Obtainium).
 
@@ -10,7 +10,7 @@ Standalone `.apk` files automatically extracted from both stable and beta releas
 2. Tap **Add App**
 3. Paste this URL:
    ```
-   https://github.com/derFrisson/plezy-apks
+   https://github.com/batlantern18/plezy-apks
    ```
 4. Set **APK filter regex** to match your device:
    - `arm64-v8a` — most modern phones *(recommended)*
@@ -22,7 +22,7 @@ Beta builds are published too, but they are marked as pre-releases. Enable pre-r
 
 ## Direct Download
 
-Head to the [Releases](https://github.com/derFrisson/plezy-apks/releases/latest) page and grab the APK for your architecture.
+Head to the [Releases](https://github.com/batlantern18/plezy-apks/releases/latest) page and grab the APK for your architecture.
 
 | File | Architecture | Devices |
 |------|-------------|---------|
@@ -32,7 +32,7 @@ Head to the [Releases](https://github.com/derFrisson/plezy-apks/releases/latest)
 
 > **Not sure which one?** Almost all modern Android phones use `arm64-v8a`.
 
-Beta versions appear on the [Releases](https://github.com/derFrisson/plezy-apks/releases) page as pre-releases, with the same three APK files per version.
+Beta versions appear on the [Releases](https://github.com/batlantern18/plezy-apks/releases) page as pre-releases, with the same three APK files per version.
 
 ## Why?
 
