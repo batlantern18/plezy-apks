@@ -10,119 +10,132 @@ permissions:
   contents: write
 
 jobs:
-  check-and-extract:
+  discover:
     runs-on: ubuntu-latest
+    outputs:
+      releases: ${{ steps.find.outputs.releases }}
+
+    steps:
+      - name: Find upstream releases to mirror
+        id: find
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          UPSTREAM="edde746/plezy"
+
+          # /releases/latest skips pre-releases, so the beta channel is
+          # discovered separately as the newest published pre-release.
+          STABLE_TAG=$(gh api "repos/$UPSTREAM/releases/latest" --jq '.tag_name')
+          BETA_TAG=$(gh api "repos/$UPSTREAM/releases?per_page=100" \
+            --jq '[.[] | select(.prerelease == true and .draft == false)] | first | .tag_name // empty')
+
+          TARGETS='[]'
+          queue() {
+            local tag="$1" prerelease="$2"
+            [ -z "$tag" ] && return 0
+
+            if [ "$(jq --arg t "$tag" '[.[] | select(.tag == $t)] | length' <<< "$TARGETS")" -gt 0 ]; then
+              return 0
+            fi
+            if gh release view "$tag" > /dev/null 2>&1; then
+              echo "::notice::$tag is already published here, skipping."
+              return 0
+            fi
+
+            TARGETS=$(jq -c --arg t "$tag" --argjson p "$prerelease" \
+              '. + [{tag: $t, prerelease: $p}]' <<< "$TARGETS")
+            echo "Queued $tag (prerelease=$prerelease)"
+          }
+
+          queue "$STABLE_TAG" false
+          queue "$BETA_TAG" true
+
+          echo "releases=$TARGETS" >> "$GITHUB_OUTPUT"
+
+  mirror:
+    needs: discover
+    # A generated matrix with no entries is an error, so skip the job first.
+    if: needs.discover.outputs.releases != '[]' && needs.discover.outputs.releases != ''
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        release: ${{ fromJSON(needs.discover.outputs.releases) }}
 
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
 
-      - name: Get latest Plezy release
-        id: plezy
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          RELEASE_JSON=$(gh api repos/edde746/plezy/releases/latest)
-          TAG=$(echo "$RELEASE_JSON" | jq -r '.tag_name')
-          BODY=$(echo "$RELEASE_JSON" | jq -r '.body')
-          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          
-          # Save release body for later
-          echo "$BODY" > /tmp/release_body.md
-
-      - name: Check if release already exists
-        id: check
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          if gh release view "${{ steps.plezy.outputs.tag }}" &>/dev/null; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "::notice::Release ${{ steps.plezy.outputs.tag }} already exists, skipping."
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::New release ${{ steps.plezy.outputs.tag }} found, extracting APKs."
-          fi
-
       - name: Download and extract APKs
-        if: steps.check.outputs.exists == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ matrix.release.tag }}
         run: |
-          TAG="${{ steps.plezy.outputs.tag }}"
-          RELEASE_JSON=$(gh api repos/edde746/plezy/releases/tags/$TAG)
-          
-          mkdir -p apks
-          
+          set -euo pipefail
+
+          RELEASE_JSON=$(gh api "repos/edde746/plezy/releases/tags/$TAG")
+          echo "$RELEASE_JSON" | jq -r '.body // ""' > /tmp/release_body.md
+
+          mkdir -p apks work
           ARCHS=("arm64-v8a" "armeabi-v7a" "x86_64")
-          
+
           for ARCH in "${ARCHS[@]}"; do
-            ASSET_NAME="plezy-android-${ARCH}.tar.gz"
-            
-            # Get the download URL for this asset
-            DOWNLOAD_URL=$(echo "$RELEASE_JSON" | jq -r \
-              --arg name "$ASSET_NAME" \
-              '.assets[] | select(.name == $name) | .browser_download_url')
-            
-            if [ -z "$DOWNLOAD_URL" ] || [ "$DOWNLOAD_URL" = "null" ]; then
-              echo "::warning::Asset $ASSET_NAME not found in release $TAG, skipping."
+            ASSET="plezy-android-${ARCH}.tar.gz"
+            URL=$(jq -r --arg name "$ASSET" \
+              '.assets[] | select(.name == $name) | .browser_download_url // empty' \
+              <<< "$RELEASE_JSON")
+
+            if [ -z "$URL" ]; then
+              echo "::warning::Asset $ASSET not found in $TAG, skipping."
               continue
             fi
-            
-            echo "Downloading $ASSET_NAME..."
-            curl -fsSL -o "/tmp/${ASSET_NAME}" "$DOWNLOAD_URL"
-            
-            echo "Extracting APK from $ASSET_NAME..."
-            tar -xzf "/tmp/${ASSET_NAME}" -C /tmp/
-            
-            # Find the extracted APK and rename it
-            APK_FILE=$(find /tmp -maxdepth 1 -name "*.apk" -newer "/tmp/${ASSET_NAME}" -o -name "*.apk" -newer /tmp/ 2>/dev/null | head -1)
-            
-            # Fallback: look for any apk extracted from the tar
-            if [ -z "$APK_FILE" ]; then
-              APK_FILE=$(find /tmp -maxdepth 2 -name "*.apk" | grep -i "$ARCH\|plezy" | head -1)
+
+            echo "Downloading $ASSET..."
+            curl -fsSL -o "work/$ASSET" "$URL"
+
+            DEST="work/$ARCH"
+            mkdir -p "$DEST"
+            tar -xzf "work/$ASSET" -C "$DEST"
+
+            APK=$(find "$DEST" -type f -name '*.apk' -print -quit)
+            if [ -z "$APK" ]; then
+              echo "::error::No APK found in $ASSET"
+              echo "Archive contents:"
+              tar -tzf "work/$ASSET"
+              exit 1
             fi
-            
-            # Second fallback: just list what was extracted
-            if [ -z "$APK_FILE" ]; then
-              echo "Listing tar contents:"
-              tar -tzf "/tmp/${ASSET_NAME}"
-              # Try extracting to a dedicated directory
-              mkdir -p /tmp/extract-${ARCH}
-              tar -xzf "/tmp/${ASSET_NAME}" -C /tmp/extract-${ARCH}/
-              APK_FILE=$(find /tmp/extract-${ARCH} -name "*.apk" | head -1)
-            fi
-            
-            if [ -n "$APK_FILE" ]; then
-              cp "$APK_FILE" "apks/plezy-android-${ARCH}.apk"
-              echo "✅ Extracted: plezy-android-${ARCH}.apk"
-            else
-              echo "::error::Could not find APK in $ASSET_NAME"
-              echo "Contents of archive:"
-              tar -tzf "/tmp/${ASSET_NAME}"
-            fi
+
+            cp "$APK" "apks/plezy-android-${ARCH}.apk"
+            echo "Extracted plezy-android-${ARCH}.apk"
           done
-          
+
           echo "--- Extracted APKs ---"
           ls -lh apks/
 
       - name: Create release with APKs
-        if: steps.check.outputs.exists == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ matrix.release.tag }}
+          PRERELEASE: ${{ matrix.release.prerelease }}
         run: |
-          TAG="${{ steps.plezy.outputs.tag }}"
-          
-          APK_COUNT=$(find apks -name "*.apk" | wc -l)
+          set -euo pipefail
+
+          APK_COUNT=$(find apks -type f -name '*.apk' | wc -l)
           if [ "$APK_COUNT" -eq 0 ]; then
-            echo "::error::No APKs extracted, aborting release creation."
+            echo "::error::No APKs extracted for $TAG, aborting release creation."
             exit 1
           fi
-          
-          # Build release notes
+
           {
             echo "## Plezy $TAG — Standalone APKs"
             echo ""
             echo "APKs extracted from [edde746/plezy $TAG](https://github.com/edde746/plezy/releases/tag/$TAG) for Obtainium compatibility."
+            if [ "$PRERELEASE" = "true" ]; then
+              echo ""
+              echo "> **Beta build.** This is an upstream pre-release and is marked as such here. Enable pre-releases in Obtainium to receive these updates."
+            fi
             echo ""
             echo "### Available APKs"
             echo "| File | Architecture | Use for |"
@@ -136,10 +149,16 @@ jobs:
             echo "### Upstream Release Notes"
             cat /tmp/release_body.md
           } > /tmp/notes.md
-          
+
+          FLAGS=()
+          if [ "$PRERELEASE" = "true" ]; then
+            FLAGS+=("--prerelease")
+          fi
+
           gh release create "$TAG" \
             --title "Plezy $TAG" \
             --notes-file /tmp/notes.md \
+            "${FLAGS[@]}" \
             apks/*.apk
-          
-          echo "✅ Release $TAG created with $APK_COUNT APK(s)."
+
+          echo "Release $TAG created with $APK_COUNT APK(s)."

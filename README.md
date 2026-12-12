@@ -2,7 +2,7 @@
 
 [![Extract Plezy APKs](https://github.com/derFrisson/plezy-apks/actions/workflows/extract.yaml/badge.svg)](https://github.com/derFrisson/plezy-apks/actions/workflows/extract.yaml)
 
-Standalone `.apk` files automatically extracted from [edde746/plezy](https://github.com/edde746/plezy) releases — ready to install or use with [Obtainium](https://github.com/ImranR98/Obtainium).
+Standalone `.apk` files automatically extracted from both stable and beta releases of [edde746/plezy](https://github.com/edde746/plezy) — ready to install or use with [Obtainium](https://github.com/ImranR98/Obtainium).
 
 ## Install via Obtainium
 
@@ -18,6 +18,8 @@ Standalone `.apk` files automatically extracted from [edde746/plezy](https://git
    - `x86_64` — emulators / ChromeOS
 5. Done — Obtainium will auto-update Plezy for you
 
+Beta builds are published too, but they are marked as pre-releases. Enable pre-releases for this app in Obtainium if you want to follow the beta channel; otherwise you stay on the latest stable version.
+
 ## Direct Download
 
 Head to the [Releases](https://github.com/derFrisson/plezy-apks/releases/latest) page and grab the APK for your architecture.
@@ -30,6 +32,8 @@ Head to the [Releases](https://github.com/derFrisson/plezy-apks/releases/latest)
 
 > **Not sure which one?** Almost all modern Android phones use `arm64-v8a`.
 
+Beta versions appear on the [Releases](https://github.com/derFrisson/plezy-apks/releases) page as pre-releases, with the same three APK files per version.
+
 ## Why?
 
 Since Plezy v1.13.0, Android builds are packaged as `.tar.gz` archives. This breaks Obtainium auto-updates and makes manual installation inconvenient. This repo automatically extracts the APKs daily and publishes them as proper GitHub releases.
@@ -37,14 +41,14 @@ Since Plezy v1.13.0, Android builds are packaged as `.tar.gz` archives. This bre
 ## How it works
 
 A GitHub Action runs daily and on-demand:
-1. Checks the latest [Plezy release](https://github.com/edde746/plezy/releases)
-2. Skips if the version is already published here
-3. Downloads all Android `.tar.gz` archives
+1. Finds the latest stable release and the latest beta (pre-release) from [Plezy releases](https://github.com/edde746/plezy/releases)
+2. Skips either one if that version is already published here
+3. Downloads the Android `.tar.gz` archives for each remaining version
 4. Extracts the `.apk` files
-5. Creates a new release with standalone APKs + upstream changelog
+5. Creates a release per version with standalone APKs + upstream changelog, marking beta releases as pre-releases
 
 ---
 
 ### Self-hosting
 
-Want to run this yourself? Fork this repo or copy `.github/workflows/extract-apk.yml` into a new repo. No configuration needed — it works out of the box with the default `GITHUB_TOKEN`.
+Want to run this yourself? Fork this repo or copy `.github/workflows/extract.yaml` into a new repo. No configuration needed — it works out of the box with the default `GITHUB_TOKEN`.
